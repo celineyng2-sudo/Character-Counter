@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✧ Student Word & Char Counter ✧</title>
+
+    <style>
+        /* CSS Variables for Light & Dark Themes */
+        :root {
+            --bg-color: #fff0f5; /* Light pastel pink */
+            --box-bg: #ffffff;
+            --text-main: #5c7285; /* Soft blue-grey */
+            --border-color: #b3d4ff; /* Baby blue */
+            --accent-color: #ffb3d9; /* Bubblegum pink */
+            --warning-orange: #ff9d66;
+            --warning-red: #ff6680;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a1a24; /* Dark muted purple-blue */
+            --box-bg: #2d2d3f;
+            --text-main: #e6f0ff; 
+            --border-color: #ffb3d9; /* Swapped to pink for dark mode accents */
+            --accent-color: #b3d4ff; /* Swapped to blue */
+            --warning-orange: #ffb733;
+            --warning-red: #ff8099;
+        }
+
+        body {
+            font-family: "Tahoma", "Verdana", sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            transition: background-color 0.3s, color 0.3s;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 550px;
+            margin: 20px;
+        }
+
+        /* 2000s Webcore styling: Solid drop shadows, dashed borders */
+        .box {
+            background-color: var(--box-bg);
+            padding: 30px;
+            border: 2px dashed var(--border-color);
+            border-radius: 0px; /* Sharp corners for that retro web feel */
+            box-shadow: 6px 6px 0px var(--accent-color);
+            transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .header-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dotted var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 18px;
+            margin: 0;
+            letter-spacing: 1px;
+            color: var(--text-main);
+        }
+
+        button {
+            background: var(--box-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 5px 10px;
+            font-family: inherit;
+            font-size: 12px;
+            cursor: pointer;
+            box-shadow: 2px 2px 0px var(--border-color);
+            transition: all 0.1s;
+        }
+
+        button:active {
+            box-shadow: 0px 0px 0px var(--border-color);
+            transform: translate(2px, 2px);
+        }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 12px;
+            box-sizing: border-box;
+            resize: vertical;
+            background-color: var(--box-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            font-family: inherit;
+            font-size: 14px;
+            transition: outline 0.2s, background-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: 2px dotted var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .stat-item span {
+            color: var(--accent-color);
+        }
+
+        #warning {
+            margin-top: 10px;
+            font-size: 13px;
+            font-weight: bold;
+            min-height: 20px;
+            text-align: center;
+        }
+
+        /* Warning classes toggled by JS */
+        .warn-orange { color: var(--warning-orange); }
+        .warn-red { color: var(--warning-red); }
+
+        .decor {
+            text-align: center;
+            margin-top: 20px;
+            letter-spacing: 5px;
+            color: var(--border-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="box">
+            <div class="header-wrapper">
+                <h2>✧ study space ✧</h2>
+                <button id="themeToggle">[ dark mode ]</button>
+            </div>
+
+            <!-- Increased limit to 1000 for realistic student use -->
+            <textarea id="messageBox" maxlength="1000" placeholder="Type your essay or notes here..."></textarea>
+
+            <div class="stats-bar">
+                <div class="stat-item">
+                    Words: <span id="wordCounter">0</span>
+                </div>
+                <div class="stat-item">
+                    Characters: <span id="charCounter">0</span> / 1000
+                </div>
+            </div>
+
+            <p id="warning"></p>
+            
+            <div class="decor">⋆｡°✩⋆｡°✩</div>
+        </div>
+    </div>
+
+    <script>
+        const messageBox = document.getElementById("messageBox");
+        const charCounter = document.getElementById("charCounter");
+        const wordCounter = document.getElementById("wordCounter");
+        const warning = document.getElementById("warning");
+        const themeToggle = document.getElementById("themeToggle");
+        const MAX_CHARS = 1000;
+
+        // --- Counter Logic ---
+        messageBox.addEventListener("input", function () {
+            let text = messageBox.value;
+            let length = text.length;
+            
+            // Calculate words (splits by spaces/newlines and filters out empty strings)
+            let words = text.trim().split(/\s+/).filter(word => word.length > 0).length;
+
+            // Update DOM
+            charCounter.innerText = length;
+            wordCounter.innerText = words;
+
+            // Reset warning classes
+            warning.className = "";
+
+            if (length >= MAX_CHARS) {
+                warning.innerHTML = "⋆ Maximum character limit reached! ⋆";
+                warning.classList.add("warn-red");
+            } else if (length >= (MAX_CHARS * 0.8)) {
+                warning.innerHTML = "✧ You are getting close to the limit ✧";
+                warning.classList.add("warn-orange");
+            } else {
+                warning.innerHTML = "";
+            }
+        });
+
+        // --- Dark Mode Toggle Logic ---
+        themeToggle.addEventListener("click", function() {
+            const currentTheme = document.documentElement.getAttribute("data-theme");
+            
+            if (currentTheme === "dark") {
+                document.documentElement.setAttribute("data-theme", "light");
+                themeToggle.innerText = "[ dark mode ]";
+            } else {
+                document.documentElement.setAttribute("data-theme", "dark");
+                themeToggle.innerText = "[ light mode ]";
+            }
+        });
+    </script>
+
+</body>
+</html>
